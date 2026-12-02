@@ -5,6 +5,12 @@ This project adheres to [Semantic Versioning](https://semver.org/).
 
 <!-- new releases inserted below this line -->
 
+## [2.16.0] - 2026-12-02
+
+### Added
+- **inspector:** add Groups tab and group UUID CSV rows (WWID-3154)
+
+
 ## [2.15.4] - 2026-11-25
 
 ### Fixed
