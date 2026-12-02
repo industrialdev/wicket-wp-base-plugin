@@ -369,7 +369,7 @@ class CreateAccount extends \WP_Widget
         }
         ?>
                 </label>
-                <small id='create_account_form_minimum_char_message'><?php _e('Minimum of 8 characters', 'wicket-base') ?></small>
+                <small id='create_account_form_minimum_char_message'><?php _ex('Minimum of 8 characters', 'help text', 'wicket-base') ?></small>
                 <input class="form__input <?php echo isset($password_err) ? 'error_input' : '' ?>" required type="password" name="password" id="password" value="">
             </div>
 

@@ -174,7 +174,7 @@ function wicket_get_service_identity(string $identity_uuid): ?array
 function wicket_update_service_identity(string $identity_uuid, array $attributes): array|WP_Error
 {
     if ($identity_uuid === '') {
-        return new WP_Error('wicket_service_identity_missing_args', __('identity_uuid is required.', 'wicket-base'));
+        return new WP_Error('wicket_service_identity_missing_args', _x('identity_uuid is required.', 'message', 'wicket-base'));
     }
 
     // external_id is set-once/immutable; never send it on update.
@@ -228,7 +228,7 @@ function wicket_update_service_identity(string $identity_uuid, array $attributes
 function wicket_delete_service_identity(string $identity_uuid): bool|WP_Error
 {
     if ($identity_uuid === '') {
-        return new WP_Error('wicket_service_identity_missing_args', __('identity_uuid is required.', 'wicket-base'));
+        return new WP_Error('wicket_service_identity_missing_args', _x('identity_uuid is required.', 'message', 'wicket-base'));
     }
 
     $client = wicket_api_client();

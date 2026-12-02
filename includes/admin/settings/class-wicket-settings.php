@@ -384,19 +384,19 @@ if (!class_exists('Wicket_Settings')) {
 
             $section->add_option('select-multiple', [
                 'name' => 'wicket_admin_settings_membership_categories',
-                'label' => __('Membership Categories', 'wicket'),
+                'label' => _x('Membership Categories', 'label', 'wicket-base'),
                 'description' => sprintf(
                     '<span class="attention"><span class="dashicons dashicons-warning"></span> %s %s</span><br>%s',
-                    esc_html__('Deprecated.', 'wicket'),
+                    esc_html_x('Deprecated.', 'status', 'wicket-base'),
                     // Only link to the Wicket Memberships settings page when that plugin is active; legacy sites don't have it.
                     wicket_memberships_categories_available()
                         ? sprintf(
                             /* translators: %s: link to the Wicket Memberships settings page. */
-                            __('Superseded by the Membership Categories setting on the %s page. This list still applies until Membership Categories is saved there, and on legacy sites that still run WooCommerce Memberships.', 'wicket'),
+                            __('Superseded by the Membership Categories setting on the %s page. This list still applies until Membership Categories is saved there, and on legacy sites that still run WooCommerce Memberships.', 'wicket-base'),
                             wicket_memberships_settings_link()
                         )
-                        : esc_html__('Superseded by the Membership Categories setting in the Wicket Memberships plugin. This list still applies until Membership Categories is saved there, and on legacy sites that still run WooCommerce Memberships.', 'wicket'),
-                    esc_html__('Select which categories are used only for membership products. This is used by other settings or to help with custom development.', 'wicket')
+                        : esc_html__('Superseded by the Membership Categories setting in the Wicket Memberships plugin. This list still applies until Membership Categories is saved there, and on legacy sites that still run WooCommerce Memberships.', 'wicket-base'),
+                    esc_html__('Select which categories are used only for membership products. This is used by other settings or to help with custom development.', 'wicket-base')
                 ),
                 'options' => $this->get_product_categories(),
                 'css' => [
@@ -488,19 +488,19 @@ if (!class_exists('Wicket_Settings')) {
 
                 $section->add_option('checkbox', [
                     'name' => 'wicket_admin_settings_woo_remove_membership_categories',
-                    'label' => __('Hide membership categories', 'wicket'),
+                    'label' => _x('Hide membership categories', 'label', 'wicket-base'),
                     'description' => sprintf(
                         /* translators: %s: link to the Wicket Memberships settings page. */
-                        __('Hide membership categories and remove from search results. Membership Categories are selected on the %s page; until they are saved there, the legacy Membership Categories on the Memberships tab apply.', 'wicket'),
+                        __('Hide membership categories and remove from search results. Membership Categories are selected on the %s page; until they are saved there, the legacy Membership Categories on the Memberships tab apply.', 'wicket-base'),
                         $membership_settings_link
                     ),
                 ]);
                 $section->add_option('checkbox', [
                     'name' => 'wicket_admin_settings_woo_remove_membership_product_single',
-                    'label' => __('Hide membership product single pages', 'wicket'),
+                    'label' => __('Hide membership product single pages', 'wicket-base'),
                     'description' => sprintf(
                         /* translators: %s: link to the Wicket Memberships settings page. */
-                        __('Products in the Membership Categories selected on the %s page will have their single page redirect to the shop page; until they are saved there, the legacy Membership Categories on the Memberships tab apply. These products can still be added to cart by other methods such as the onboarding form.', 'wicket'),
+                        __('Products in the Membership Categories selected on the %s page will have their single page redirect to the shop page; until they are saved there, the legacy Membership Categories on the Memberships tab apply. These products can still be added to cart by other methods such as the onboarding form.', 'wicket-base'),
                         $membership_settings_link
                     ),
                 ]);
@@ -524,8 +524,8 @@ if (!class_exists('Wicket_Settings')) {
             ]);
             $section->add_option('checkbox', [
                 'name' => 'wicket_admin_settings_woo_email_show_subscription_info',
-                'label' => __('Show subscription information in order emails', 'wicket'),
-                'description' => __('Adds the WooCommerce Subscriptions "Subscription information" table (start date, end date, recurring total) to order emails. Off by default because the dates can be out of date when renewal order emails are sent.', 'wicket'),
+                'label' => __('Show subscription information in order emails', 'wicket-base'),
+                'description' => __('Adds the WooCommerce Subscriptions "Subscription information" table (start date, end date, recurring total) to order emails. Off by default because the dates can be out of date when renewal order emails are sent.', 'wicket-base'),
                 'default' => '0',
             ]);
             $section->add_option('text', [
@@ -603,7 +603,7 @@ if (!class_exists('Wicket_Settings')) {
             $section->add_option('text', [
                 'name' => 'wicket_admin_settings_mailtrap_port',
                 'label' => _x('Port', 'label', 'wicket-base'),
-                'description' => __('This is usually 2525', 'wicket-base'),
+                'description' => _x('This is usually 2525', 'help text', 'wicket-base'),
             ]);
             $section->add_option('text', [
                 'name' => 'wicket_admin_settings_mailtrap_username',

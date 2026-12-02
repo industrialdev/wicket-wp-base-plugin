@@ -990,7 +990,7 @@ if (empty($title)) : ?>
     </div>
 
     <?php /*<div class="component-org-search-select__search-label <?php echo defined('WICKET_WP_THEME_V2') ? 'label' : 'font-bold text-body-md mb-2' ?>"
-      x-text=" currentConnections.length > 0 ? 'Looking for a different <?php echo $orgTermSingularLower; ?>?' : '<?php _e('Search for your', 'wicket') ?> <?php echo $orgTermSingularLower; ?>' "
+      x-text=" currentConnections.length > 0 ? 'Looking for a different <?php echo $orgTermSingularLower; ?>?' : '<?php _ex('Search for your', 'label', 'wicket-base') ?> <?php echo $orgTermSingularLower; ?>' "
       x-show="!justCreatedNewOrg">
     </div>*/ ?>
 
@@ -2128,7 +2128,7 @@ if (defined('WICKET_WP_THEME_V2')) {
             this.justCreatedOrgUuid = '';
             const serverMessage = (created && typeof created.data === 'string' && created.data !== '')
               ? created.data
-              : '<?php echo esc_js(__('There was an error creating the connection. Please try again.', 'wicket')); ?>';
+              : '<?php echo esc_js(__('There was an error creating the connection. Please try again.', 'wicket-base')); ?>';
             this.setSearchMessage(serverMessage);
             return;
           }
@@ -2452,7 +2452,7 @@ if (defined('WICKET_WP_THEME_V2')) {
                 this.displayDuplicateOrgWarning = true;
                 return;
               }
-              this.setSearchMessage('<?php echo esc_js(sprintf(__('There was an error creating the %s, please try again.', 'wicket'), $orgTermSingularLower)); ?>');
+              this.setSearchMessage('<?php echo esc_js(sprintf(/* translators: %s: organization term (singular, lowercase). */ __('There was an error creating the %s, please try again.', 'wicket-base'), $orgTermSingularLower)); ?>');
             } else {
               if (data.success) {
                 let newOrgUuid = data.data.data.id;
@@ -2480,7 +2480,7 @@ if (defined('WICKET_WP_THEME_V2')) {
           })
           .catch(() => {
             this.isLoading = false;
-            this.setSearchMessage('<?php echo esc_js(sprintf(__('There was an error creating the %s, please try again.', 'wicket'), $orgTermSingularLower)); ?>');
+            this.setSearchMessage('<?php echo esc_js(sprintf(/* translators: %s: organization term (singular, lowercase). */ __('There was an error creating the %s, please try again.', 'wicket-base'), $orgTermSingularLower)); ?>');
           });
 
       },

@@ -2,14 +2,14 @@
 # This file is distributed under the same license as the Wicket Base plugin.
 msgid ""
 msgstr ""
-"Project-Id-Version: Wicket Base 2.7.11\n"
+"Project-Id-Version: Wicket Base 2.15.4\n"
 "Report-Msgid-Bugs-To: https://wicket.io\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-09-29T20:48:31+00:00\n"
+"POT-Creation-Date: 2026-12-02T15:08:07+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: wicket-base\n"
@@ -196,6 +196,18 @@ msgctxt "label"
 msgid "Membership Categories"
 msgstr ""
 
+msgctxt "status"
+msgid "Deprecated."
+msgstr ""
+
+#. translators: %s: link to the Wicket Memberships settings page.
+#, php-format
+msgid "Superseded by the Membership Categories setting on the %s page. This list still applies until Membership Categories is saved there, and on legacy sites that still run WooCommerce Memberships."
+msgstr ""
+
+msgid "Superseded by the Membership Categories setting in the Wicket Memberships plugin. This list still applies until Membership Categories is saved there, and on legacy sites that still run WooCommerce Memberships."
+msgstr ""
+
 msgid "Select which categories are used only for membership products. This is used by other settings or to help with custom development."
 msgstr ""
 
@@ -269,13 +281,17 @@ msgctxt "label"
 msgid "Hide membership categories"
 msgstr ""
 
-msgid "Hide membership categories and remove from search results. Membership categories are selected in the Membership setting tab."
+#. translators: %s: link to the Wicket Memberships settings page.
+#, php-format
+msgid "Hide membership categories and remove from search results. Membership Categories are selected on the %s page; until they are saved there, the legacy Membership Categories on the Memberships tab apply."
 msgstr ""
 
 msgid "Hide membership product single pages"
 msgstr ""
 
-msgid "Products in the categories that are identified as Membership Categories in the Wicket Settings -> Memberships Tab will have their single page redirect to the homepage. These products can still be added to cart by other methods such as the onboarding form."
+#. translators: %s: link to the Wicket Memberships settings page.
+#, php-format
+msgid "Products in the Membership Categories selected on the %s page will have their single page redirect to the shop page; until they are saved there, the legacy Membership Categories on the Memberships tab apply. These products can still be added to cart by other methods such as the onboarding form."
 msgstr ""
 
 msgid "Remove product added to cart message"
@@ -294,6 +310,12 @@ msgid "Allow refund emails from admin"
 msgstr ""
 
 msgid "Allow refund emails to customers when refunds are triggered by an admin."
+msgstr ""
+
+msgid "Show subscription information in order emails"
+msgstr ""
+
+msgid "Adds the WooCommerce Subscriptions \"Subscription information\" table (start date, end date, recurring total) to order emails. Off by default because the dates can be out of date when renewal order emails are sent."
 msgstr ""
 
 msgid "Draft order retention (days)"
@@ -374,6 +396,7 @@ msgctxt "label"
 msgid "Port"
 msgstr ""
 
+msgctxt "help text"
 msgid "This is usually 2525"
 msgstr ""
 
@@ -383,6 +406,9 @@ msgstr ""
 
 msgctxt "label"
 msgid "Password"
+msgstr ""
+
+msgid "A value is currently saved and hidden for security. Enter a new value to replace it, or leave this blank to keep it."
 msgstr ""
 
 msgctxt "label"
@@ -441,6 +467,80 @@ msgid "View Members"
 msgstr ""
 
 msgid "REQUIRED PLUGINS: The following plugins are required to be installed and activated in order to use the Memberships settings. 1. WooCommerce (Installed) | 2. WooCommerce Memberships (Not Installed) | 3. WooCommerce Subscriptions (Not Installed) | 4. Teams for WooCommerce Memberships (Required for Organization Memberships) (Not Installed)"
+msgstr ""
+
+msgctxt "label"
+msgid "Modal"
+msgstr ""
+
+msgctxt "label"
+msgid "Button label"
+msgstr ""
+
+msgctxt "button label"
+msgid "Learn more"
+msgstr ""
+
+msgid "Text shown on the button that opens the modal."
+msgstr ""
+
+msgctxt "label"
+msgid "Button style"
+msgstr ""
+
+msgctxt "label"
+msgid "Primary"
+msgstr ""
+
+msgctxt "label"
+msgid "Secondary"
+msgstr ""
+
+msgctxt "label"
+msgid "Ghost"
+msgstr ""
+
+msgctxt "label"
+msgid "Modal title"
+msgstr ""
+
+msgid "Heading shown at the top of the modal window."
+msgstr ""
+
+msgctxt "label"
+msgid "Modal width"
+msgstr ""
+
+msgctxt "label"
+msgid "Medium"
+msgstr ""
+
+msgctxt "label"
+msgid "Large"
+msgstr ""
+
+msgctxt "label"
+msgid "Close button label"
+msgstr ""
+
+msgctxt "button label"
+msgid "Close"
+msgstr ""
+
+msgid "Hidden text read by screen readers for the × button."
+msgstr ""
+
+msgctxt "label"
+msgid "Modal content"
+msgstr ""
+
+msgid "Everything below the button is the content visitors see inside the modal window. Click that area to edit it. To reach nested blocks, use List View (Document Overview)."
+msgstr ""
+
+msgid "How List View works"
+msgstr ""
+
+msgid "Modal content: what visitors see inside the dialog after clicking the button."
 msgstr ""
 
 msgid "No accordion items found."
@@ -745,6 +845,11 @@ msgctxt "message"
 msgid "Organization connected successfully"
 msgstr ""
 
+#. translators: %s: organization term (singular, lowercase).
+#, php-format
+msgid "There was an error creating the %s, please try again."
+msgstr ""
+
 msgctxt "value placeholder"
 msgid "this organization"
 msgstr ""
@@ -845,6 +950,10 @@ msgctxt "label"
 msgid "Organization Profile"
 msgstr ""
 
+msgctxt "label"
+msgid "Wicket Memberships settings"
+msgstr ""
+
 msgid "identifiable_id and service_uuid are required."
 msgstr ""
 
@@ -859,6 +968,7 @@ msgstr ""
 msgid "MDP returned no service identity id."
 msgstr ""
 
+msgctxt "message"
 msgid "identity_uuid is required."
 msgstr ""
 
@@ -990,6 +1100,9 @@ msgctxt "label"
 msgid "Last Name"
 msgstr ""
 
+msgid "Customer - Synced User Roles"
+msgstr ""
+
 msgctxt "message"
 msgid "Organization not provided."
 msgstr ""
@@ -1090,6 +1203,7 @@ msgctxt "accessibility label"
 msgid "Required"
 msgstr ""
 
+msgctxt "help text"
 msgid "Minimum of 8 characters"
 msgstr ""
 
@@ -1212,11 +1326,23 @@ msgid "A Wicket block for Create Account Form"
 msgstr ""
 
 msgctxt "block title"
-msgid "Wicket Display Settings"
+msgid "Modal"
 msgstr ""
 
 msgctxt "block description"
-msgid "A Wicket block for displaying all settings, for debugging and development purposes."
+msgid "A button that opens a modal dialog with editable content, such as text or the Wicket Banner block."
+msgstr ""
+
+msgctxt "block keyword"
+msgid "modal"
+msgstr ""
+
+msgctxt "block keyword"
+msgid "dialog"
+msgstr ""
+
+msgctxt "block keyword"
+msgid "popup"
 msgstr ""
 
 msgctxt "Color name"
