@@ -976,7 +976,7 @@ function wicket_delete_organization_membership($membership_uuid)
 {
     $client = wicket_api_client();
     try {
-        $response = $client->delete("organization_memberships/$membership_uuid?force_detroy=true");
+        $response = $client->delete("organization_memberships/$membership_uuid?force_destroy=true");
     } catch (Exception $e) {
         $response = new WP_Error('wicket_api_error', $e->getMessage());
     }
@@ -1359,4 +1359,30 @@ function get_individual_memberships($id = '')
     }
 
     return $search_organizations;
+}
+
+if (!function_exists('wicket_memberships_categories_available')) {
+    /**
+     * Whether Wicket Memberships provides the membership product categories.
+     *
+     * Older Wicket Memberships versions lack the getter, so they are treated as unavailable.
+     *
+     * @return bool
+     */
+    function wicket_memberships_categories_available()
+    {
+        return defined('WICKET_MEMBERSHIP_PLUGIN_FILE') && method_exists('\\Wicket_Memberships\\Helper', 'get_membership_category_ids');
+    }
+}
+
+if (!function_exists('wicket_memberships_settings_link')) {
+    /**
+     * Get an escaped link to the Wicket Memberships settings page.
+     *
+     * @return string Anchor HTML.
+     */
+    function wicket_memberships_settings_link()
+    {
+        return '<a href="' . esc_url(admin_url('options-general.php?page=wicket-membership-settings')) . '">' . esc_html__('Wicket Memberships settings', 'wicket') . '</a>';
+    }
 }

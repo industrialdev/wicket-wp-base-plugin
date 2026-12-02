@@ -5,6 +5,182 @@ This project adheres to [Semantic Versioning](https://semver.org/).
 
 <!-- new releases inserted below this line -->
 
+## [2.15.4] - 2026-11-25
+
+### Fixed
+- **roles:** keep the WordPress email when the person has no MDP login (WWID-3114)
+
+
+## [2.15.3] - 2026-11-25
+
+### Fixed
+- send force_destroy when deleting an organization membership
+
+### Maintenance
+- sync PR template stub with agent-first spec
+
+
+## [2.15.2] - 2026-11-20
+
+### Fixed
+- **components:** escape reflected query values in search and filter forms
+
+
+## [2.15.1] - 2026-11-17
+
+### Fixed
+- **settings:** reword secret note to say a value is currently saved
+- **settings:** clarify secret note and bust admin CSS cache
+- **settings:** match secret field width and italicize saved note
+- **settings:** stop rendering Wicket secrets in admin settings
+
+
+## [2.15.0] - 2026-11-12
+
+### Fixed
+- **rest:** reject a non-string personUuid in grant-org-editor
+- **orgss:** restore legacy event token and close remaining fetch gaps
+- **orgss:** keep flagged org meta when the role grant fails
+- **orgss:** interpolate org-create error message and guard double-submit
+- **orgss:** reset overlay state on network failures and escape path token
+- **rest:** validate org uuids and bind flag grants to purchased orgs
+- **orgss:** clear isLoading before new-org connect hand-off
+- **rest:** harden org-connect flow per peer review
+- **rest:** address WWID-2908 review notes on parent-org flow
+- **rest:** close the client-uuid family of holes in legacy routes (WWID-2908)
+- **rest:** require connection ownership before terminate (WWID-2908)
+
+### Maintenance
+- **orgss:** apply php-cs-fixer to org-search-select
+
+
+## [2.14.0] - 2026-11-10
+
+### Added
+- AutomateWoo synced role rule and per-person tier role sync (WWID-2821)
+
+### Fixed
+- change no roles until the MDP fetches succeed in sync_wicket_data_for_person (WWID-2821)
+
+
+## [2.13.1] - 2026-11-09
+
+### Fixed
+- **woo:** email-scope AW admin-update vetoes (WWID-2985)
+
+
+## [2.13.0] - 2026-11-03
+
+### Added
+- **components:** accept widget config on widget-prefs-person
+
+### Fixed
+- **components:** emit widget-prefs-person connection options as strings
+
+
+## [2.12.0] - 2026-11-03
+
+### Added
+- **woocommerce:** per-product blocks and product_desc in order touchpoints (WWID-2728)
+
+### Fixed
+- **woocommerce:** fall back to the product when a variation's parent can't load (WWID-2728)
+
+### Documentation
+- adopt the stack PR template format #norelease
+- state the atlas knowledge-base rule in AGENTS.md
+- streamline AGENTS.md and link atlas conventions
+- flatten end-user docs and link from README
+
+### Maintenance
+- **docs:** move engineering docs to atlas (A0012)
+
+### Other
+- Clarify context array in order touchpoint documentation
+
+
+## [2.11.2] - 2026-10-23
+
+### Fixed
+- **person:** stop fataling when the MDP person is missing
+
+
+## [2.11.1] - 2026-10-16
+
+### Fixed
+- **helpers:** pass extra attributes on service identity create (WWID-2773)
+
+
+## [2.11.0] - 2026-10-16
+
+### Added
+- **woocommerce:** hide subscription info table in order emails by default (WWID-2726)
+
+
+## [2.10.0] - 2026-10-15
+
+### Added
+- **settings:** deprecate base Membership Categories and defer to Wicket Memberships
+
+### Changed
+- **settings:** share the Wicket Memberships availability check and settings link
+
+### Fixed
+- **settings:** clarify when the deprecated Membership Categories still applies
+
+### Documentation
+- reword capability comment and fix the conventions anchor
+
+
+## [2.9.1] - 2026-10-15
+
+### Fixed
+- **blocks:** wrap frontend output in the block wrapper (WWID-2576)
+- **blocks:** show modal content below the trigger in the editor
+
+
+## [2.9.0] - 2026-10-13
+
+### Added
+- **orgss:** add org card display toggles (WWID-2710)
+
+
+## [2.8.0] - 2026-10-07
+
+### Added
+- **blocks:** add wicket/modal ACF block (WWID-2576)
+
+### Fixed
+- **modal:** wire aria-labelledby, style title, de-dupe anchor ids (WWID-2576)
+
+
+## [2.7.13] - 2026-10-05
+
+### Added
+- rework inspector UX for implementators (WWID-2663)
+- add json and csv downloads to API data explorer (WWID-2663)
+- add MDP API data explorer and schema scopes to inspector (WWID-2663)
+- extend schema inspector with tenant data views, slug CSV (WWID-2663)
+
+### Fixed
+- align slugs CSV comm and resource_type rows with the documented contract (WWID-2663)
+
+### Maintenance
+- cap inspector container at 1680px (WWID-2663)
+
+
+## [2.7.12] - 2026-10-02
+
+### Added
+- hidden MDP schema inspector at ?mdp_schemas (WWID-2663)
+
+### Fixed
+- harden schema inspector gate, fetch, and caching (WWID-2663)
+
+### Maintenance
+- **ci:** fail closed when main moves before release push
+
+
 ## [2.7.11] - 2026-09-25
 
 ### Fixed
