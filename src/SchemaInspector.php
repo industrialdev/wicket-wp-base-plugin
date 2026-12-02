@@ -8,6 +8,8 @@
  * /?mdp_schemas&schema=<id>&view=fields    One schema's GF-mappable fields (slug, label, type, enums).
  * /?mdp_schemas&resource_types=1           Resource type list values (address/phone/web types, genders, ...).
  * /?mdp_schemas&memberships=1              Membership tier definitions (slug, code, category, flags).
+ * /?mdp_schemas&groups=1                   Group records (name, type, UUID) behind group-creating
+ *                                          products and group subscriptions.
  * /?mdp_schemas&communications=1           Communications preferences config (email + sublists).
  * /?mdp_schemas&mdp_api=1                  API data explorer: every top-level v1 index
  *                                          endpoint with its served attribute names,
@@ -27,9 +29,12 @@
  *
  * The CSV mirrors the per-client slug reference format (kind,list,name,slug,extra)
  * produced by MDP configuration work: json_schema, json_schema_property,
- * membership, resource_type, comm, and comm_sublist rows. Store it per client
- * and feed it to form-building: choice values, wicket_field_slug values, and
- * data_field.<schema_slug>.<property> targets all come from these rows.
+ * membership, resource_type, comm, comm_sublist, and group rows. Group rows
+ * carry the group UUID in the slug column, because the UUID is the value
+ * product and integration config keys on (_group_assigned_uuid). Store it
+ * per client and feed it to form-building: choice values,
+ * wicket_field_slug values, and data_field.<schema_slug>.<property> targets
+ * all come from these rows.
  *
  * Gate: manage_options. Anyone else never enters this class, so the URL
  * behaves like any other query var (normal page) and does not announce
@@ -66,6 +71,11 @@ class SchemaInspector
      * Transient key holding the fetched membership tier list.
      */
     private const MEMBERSHIP_CACHE_KEY = 'wicket_mdp_memberships';
+
+    /**
+     * Transient key holding the fetched group record list.
+     */
+    private const GROUP_CACHE_KEY = 'wicket_mdp_groups';
 
     /**
      * Transient key holding the fetched communications config.
@@ -276,6 +286,11 @@ class SchemaInspector
             exit;
         }
 
+        if (isset($_GET['groups'])) {
+            $this->render_groups();
+            exit;
+        }
+
         if (isset($_GET['communications'])) {
             $this->render_communications();
             exit;
@@ -377,7 +392,7 @@ class SchemaInspector
      * line. Counts come from the transients only, so rendering a view never
      * triggers API fetches just to build the navigation.
      *
-     * @param string   $active One of schemas, resource_types, memberships, communications, api.
+     * @param string   $active One of schemas, resource_types, groups, memberships, communications, api.
      * @param string[] $crumbs Breadcrumb trail after the tab name.
      *
      * @return void
@@ -396,12 +411,14 @@ class SchemaInspector
             'schemas'        => ['Schemas', []],
             'resource_types' => ['Resource types', ['resource_types' => '1']],
             'memberships'    => ['Membership tiers', ['memberships' => '1']],
+            'groups'         => ['Groups', ['groups' => '1']],
             'communications' => ['Communications', ['communications' => '1']],
             'api'            => ['API data', ['mdp_api' => '1']],
         ];
         $counts = [
             'resource_types' => $count(self::RESOURCE_TYPE_CACHE_KEY),
             'memberships'    => $count(self::MEMBERSHIP_CACHE_KEY),
+            'groups'         => $count(self::GROUP_CACHE_KEY),
             'communications' => $count(self::COMMUNICATIONS_CACHE_KEY),
         ];
 
@@ -506,6 +523,16 @@ class SchemaInspector
             return false;
         }
 
+        // fetch_all's cut is invisible in the stored list, so a sibling
+        // transient carries it for the truncation banner after the 300s fetch.
+        // Guarded delete: without it every dataset write-cleans a key it
+        // never set, every cold fetch.
+        if (!empty($raw['truncated'])) {
+            set_transient($key . '_trunc', 1, self::CACHE_TTL);
+        } elseif (get_transient($key . '_trunc')) {
+            delete_transient($key . '_trunc');
+        }
+
         set_transient($key, $resources, self::CACHE_TTL);
 
         return $resources;
@@ -597,6 +624,17 @@ class SchemaInspector
     }
 
     /**
+     * The tenant group records (name, type, UUID) behind group-creating
+     * products and group subscriptions.
+     *
+     * @return array|false
+     */
+    private function groups()
+    {
+        return $this->cached_list(self::GROUP_CACHE_KEY, 'groups');
+    }
+
+    /**
      * The tenant communication preferences catalog (sublist keys behind
      * communications.sublists.<key> targets).
      *
@@ -626,6 +664,7 @@ class SchemaInspector
 
         $resources = [];
         $included = [];
+        $truncated = false;
         try {
             for ($page = 1; $page <= self::MAX_PAGES; $page++) {
                 $response = $client->get(
@@ -652,6 +691,7 @@ class SchemaInspector
                 if (count($rows) < self::PAGE_SIZE) {
                     break;
                 }
+                $truncated = $page === self::MAX_PAGES;
             }
         } catch (\Throwable $e) {
             \Wicket()->log('error', 'SchemaInspector: ' . $path . ' fetch failed: ' . $e->getMessage());
@@ -659,7 +699,7 @@ class SchemaInspector
             return false;
         }
 
-        return ['data' => $resources, 'included' => $included];
+        return ['data' => $resources, 'included' => $included, 'truncated' => $truncated];
     }
 
     /**
@@ -1215,6 +1255,90 @@ class SchemaInspector
     }
 
     /**
+     * The display name of one group resource: name, falling back to
+     * name_en when the tenant has not set the default-language value. The
+     * caller chooses the end-state fallback (the HTML view shows the id;
+     * CSV rows stay empty so a name-matching consumer never sees a UUID as
+     * a name).
+     *
+     * @param array  $resource A groups resource.
+     * @param string $fallback Value when neither name is set.
+     *
+     * @return string
+     */
+    private function group_name(array $resource, string $fallback = ''): string
+    {
+        $attributes = $resource['attributes'] ?? [];
+        foreach (['name', 'name_en'] as $key) {
+            if (is_string($attributes[$key] ?? null) && $attributes[$key] !== '') {
+                return $attributes[$key];
+            }
+        }
+
+        return $fallback;
+    }
+
+    /**
+     * Output the groups view: tenant group records with the UUIDs product
+     * and integration config keys on (Woo group subscriptions store it in
+     * _group_assigned_uuid). Names and types only; members are never
+     * fetched or listed here.
+     *
+     * @return void
+     */
+    private function render_groups(): void
+    {
+        $groups = $this->groups();
+
+        $this->head('MDP Groups');
+
+        if ($groups === false) {
+            $this->nav('groups');
+            echo '<h1>MDP Groups</h1><p>The MDP API is unavailable. Retry, or add <code>&amp;mdp_schemas_refresh=1</code> to the URL after fixing the cause. Details are in the plugin log.</p>';
+            $this->foot();
+
+            return;
+        }
+
+        $this->nav('groups');
+
+        echo '<h1>MDP Groups (' . esc_html((string) count($groups)) . ')</h1>';
+        echo '<p>Group record UUIDs: the value a group-creating product or integration config must carry. Group names are tenant configuration, not member data; group members are never listed here.</p>';
+
+        if ((bool) get_transient(self::GROUP_CACHE_KEY . '_trunc')) {
+            echo '<p><span class="tag tag-warn">truncated</span> Showing the first 1000 groups (fetch cap; the tenant list may continue). The CSV marks the same cut with a groups_truncated provenance row.</p>';
+        }
+
+        if (count($groups) === 0) {
+            echo '<p>No groups exist on this tenant yet. They are created in the MDP admin or by integrations.</p>';
+            $this->foot();
+
+            return;
+        }
+
+        usort($groups, fn (array $a, array $b): int => strnatcasecmp($this->group_name($a, (string) ($a['id'] ?? '')), $this->group_name($b, (string) ($b['id'] ?? ''))));
+
+        $this->filter_box('group-list', 'Filter groups…');
+
+        $rows = [];
+        foreach ($groups as $resource) {
+            $attributes = $resource['attributes'] ?? [];
+            $uuid = is_string($resource['id'] ?? null) ? $resource['id'] : '';
+            $type = is_string($attributes['type'] ?? null) ? $attributes['type'] : '';
+            $rows[] = [
+                esc_html($this->group_name($resource, $uuid)),
+                $type !== '' ? '<span class="tag">' . esc_html($type) . '</span>' : '<span class="dim">none</span>',
+                $uuid !== ''
+                    ? '<code>' . esc_html($uuid) . '</code> <button class="copy outline" data-copy="' . esc_attr($uuid) . '">copy</button>'
+                    : '<span class="dim">none</span>',
+            ];
+        }
+        $this->table(['Name', 'Type', 'UUID'], $rows, 'group-list');
+
+        $this->foot();
+    }
+
+    /**
      * The label of one communication preference: short label, English
      * description, localized description, then the sublist key.
      *
@@ -1698,6 +1822,32 @@ class SchemaInspector
      */
     private function render_csv(): void
     {
+        $result = $this->csv_rows();
+
+        if (isset($result['error'])) {
+            @header('Content-Type: application/json; charset=utf-8');
+            status_header(503);
+            echo wp_json_encode(
+                ['error' => 'api_unavailable', 'failed' => $result['error']],
+                JSON_UNESCAPED_SLASHES
+            );
+            exit;
+        }
+
+        $host = wp_parse_url(home_url(), PHP_URL_HOST);
+        $filename = 'mdp-slugs-' . ($host !== null && $host !== '' ? $host : 'site') . '.csv';
+        (new \WicketWP\Support\CsvExporter())->download($filename, $result['rows']);
+    }
+
+    /**
+     * Every slug-CSV row, or the list of datasets that failed. Groups are
+     * best-effort: the GF and product-CSV consumers key on the other rows,
+     * so a groups failure must not 503 the download.
+     *
+     * @return array{rows?: list<list<string>>, error?: list<string>}
+     */
+    private function csv_rows(): array
+    {
         $schemas = $this->schemas();
         $resource_types = $this->resource_types();
         $memberships = $this->memberships();
@@ -1717,19 +1867,23 @@ class SchemaInspector
             $failed[] = 'communications';
         }
         if ($failed !== []) {
-            @header('Content-Type: application/json; charset=utf-8');
-            status_header(503);
-            echo wp_json_encode(
-                ['error' => 'api_unavailable', 'failed' => $failed],
-                JSON_UNESCAPED_SLASHES
-            );
-            exit;
+            return ['error' => $failed];
         }
+
+        $groups = $this->groups();
 
         $rows = [['kind', 'list', 'name', 'slug', 'extra']];
 
         $csv_host = wp_parse_url(home_url(), PHP_URL_HOST);
         $rows[] = ['meta', 'provenance', 'site', is_string($csv_host) && $csv_host !== '' ? $csv_host : 'site', gmdate('c')];
+        if ($groups === false) {
+            $rows[] = ['meta', 'provenance', 'groups_fetch_failed', '', ''];
+        }
+        // Truncated means rows-but-maybe-not-all: without group rows the
+        // failure row already says the list is missing.
+        if ($groups !== false && (bool) get_transient(self::GROUP_CACHE_KEY . '_trunc')) {
+            $rows[] = ['meta', 'provenance', 'groups_truncated', '', ''];
+        }
 
         foreach ($schemas ?: [] as $resource) {
             $attributes = $resource['attributes'] ?? [];
@@ -1772,6 +1926,16 @@ class SchemaInspector
             ];
         }
 
+        foreach ($groups ?: [] as $resource) {
+            $attributes = $resource['attributes'] ?? [];
+            $rows[] = [
+                'group',
+                is_string($attributes['type'] ?? null) ? $attributes['type'] : '',
+                $this->group_name($resource),
+                is_string($resource['id'] ?? null) ? $resource['id'] : '',
+                '',
+            ];
+        }
         $rows[] = ['comm', '', 'Email Opt-in', 'communications.email', ''];
         foreach ($communications ?: [] as $preference) {
             $attributes = $preference['attributes'] ?? [];
@@ -1780,8 +1944,6 @@ class SchemaInspector
             $rows[] = ['comm_sublist', 'communications', $this->communication_label($attributes), $key, $merge];
         }
 
-        $host = wp_parse_url(home_url(), PHP_URL_HOST);
-        $filename = 'mdp-slugs-' . ($host !== null && $host !== '' ? $host : 'site') . '.csv';
-        (new \WicketWP\Support\CsvExporter())->download($filename, $rows);
+        return ['rows' => $rows];
     }
 }
