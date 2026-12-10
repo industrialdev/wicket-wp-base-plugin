@@ -5,6 +5,12 @@ This project adheres to [Semantic Versioning](https://semver.org/).
 
 <!-- new releases inserted below this line -->
 
+## [2.16.1] - 2026-12-10
+
+### Fixed
+- **vendor:** align bundled guzzle with site psr7 (WWID-3024)
+
+
 ## [2.16.0] - 2026-12-02
 
 ### Added
