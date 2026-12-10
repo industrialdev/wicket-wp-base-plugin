@@ -1383,6 +1383,6 @@ if (!function_exists('wicket_memberships_settings_link')) {
      */
     function wicket_memberships_settings_link()
     {
-        return '<a href="' . esc_url(admin_url('options-general.php?page=wicket-membership-settings')) . '">' . esc_html__('Wicket Memberships settings', 'wicket') . '</a>';
+        return '<a href="' . esc_url(admin_url('options-general.php?page=wicket-membership-settings')) . '">' . esc_html_x('Wicket Memberships settings', 'label', 'wicket-base') . '</a>';
     }
 }
