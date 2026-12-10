@@ -5,6 +5,12 @@ This project adheres to [Semantic Versioning](https://semver.org/).
 
 <!-- new releases inserted below this line -->
 
+## [2.16.2] - 2026-12-10
+
+### Fixed
+- **deps:** bundle Illuminate 12 and Carbon 3.15.2 via updated SDK
+
+
 ## [2.16.1] - 2026-12-10
 
 ### Fixed
