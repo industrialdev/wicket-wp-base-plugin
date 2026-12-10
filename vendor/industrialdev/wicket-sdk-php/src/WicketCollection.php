@@ -32,12 +32,31 @@ class WicketCollection
 	private $client;
 
 	/**
+	 * Top-level JSON:API members. An array whose keys are all among these is
+	 * treated as an API response.
+	 */
+	private const JSONAPI_MEMBERS = ['data', 'errors', 'meta', 'links', 'included', 'jsonapi'];
+
+	/**
 	 * WicketCollection constructor.
-	 * @param array|false $response
+	 *
+	 * Accepts an API response (how the SDK builds it) or a plain list of
+	 * items. Collection methods such as map(), filter() and toArray() build
+	 * their result with `new static($items)`, so a plain item list must be
+	 * kept as is, not parsed as a response (which made them return nothing).
+	 *
+	 * @param array|false|null|iterable $response An API response, or items.
 	 * @param \Wicket\Client|null $client
 	 */
-	public function __construct($response, Client $client = null)
+	public function __construct($response = [], ?Client $client = null)
 	{
+		if (!self::isApiResponse($response)) {
+			parent::__construct($response);
+			$this->client = $client;
+
+			return;
+		}
+
 		$ent_list = array_map(function ($ent) {
 			return Base::fromJsonAPI($ent);
 		}, data_get($response, 'data', []));
@@ -54,6 +73,29 @@ class WicketCollection
 		$this->number = data_get($response, 'meta.page.number', null);
 		$this->size = data_get($response, 'meta.page.size', null);
 		$this->client = $client;
+	}
+
+	/**
+	 * Whether the constructor argument is an API response rather than items.
+	 *
+	 * Scalars (a failed request returns false) count as a response, so they
+	 * still give an empty collection. An array counts as a response when it
+	 * is non-empty and every key is a top-level JSON:API member.
+	 *
+	 * @param mixed $value
+	 * @return bool
+	 */
+	private static function isApiResponse($value)
+	{
+		if (!is_array($value) && !is_object($value)) {
+			return true;
+		}
+
+		if (!is_array($value) || $value === []) {
+			return false;
+		}
+
+		return array_diff(array_keys($value), self::JSONAPI_MEMBERS) === [];
 	}
 
 	/**
