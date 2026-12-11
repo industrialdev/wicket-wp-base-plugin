@@ -460,14 +460,12 @@ class Rest
             $has_active_membership = false;
             if (!empty($org_memberships)) {
                 foreach ($org_memberships as $membership) {
-                    if (isset($membership['membership'])) {
-                        if (isset($membership['membership']['attributes'])) {
-                            if (isset($membership['membership']['attributes']['active'])) {
-                                if ($membership['membership']['attributes']['active']) {
-                                    $has_active_membership = true;
-                                }
-                            }
-                        }
+                    $counts = function_exists('wicket_org_membership_entry_counts_as_active')
+                        ? wicket_org_membership_entry_counts_as_active($membership)
+                        : !empty($membership['membership']['attributes']['active']);
+                    if ($counts) {
+                        $has_active_membership = true;
+                        break;
                     }
                 }
             }
@@ -877,24 +875,7 @@ class Rest
             wp_send_json_error(['message' => __('Organization membership not found.', 'wicket')]);
         }
 
-        $owner_uuid = '';
-        foreach ($org_memberships as $membership) {
-            $org_membership = $membership['membership'] ?? [];
-            $org_attributes = $org_membership['attributes'] ?? [];
-            $active = $org_attributes['active'] ?? false;
-            if (!$active) {
-                continue;
-            }
-            if (!empty($org_attributes['owner_uuid'])) {
-                $owner_uuid = $org_attributes['owner_uuid'];
-                break;
-            }
-            $relationships = $org_membership['relationships'] ?? [];
-            if (isset($relationships['owner']['data']['id'])) {
-                $owner_uuid = $relationships['owner']['data']['id'];
-                break;
-            }
-        }
+        $owner_uuid = $this->resolve_active_org_owner_uuid($org_memberships);
 
         if (empty($owner_uuid)) {
             \Wicket()->log()->error('ORGSS notify owner org owner not found.', ['source' => 'wicket-orgss', 'org_uuid' => $org_uuid]);
@@ -989,24 +970,7 @@ class Rest
             wp_send_json_error(['message' => __('Organization membership not found.', 'wicket')]);
         }
 
-        $owner_uuid = '';
-        foreach ($org_memberships as $membership) {
-            $org_membership = $membership['membership'] ?? [];
-            $org_attributes = $org_membership['attributes'] ?? [];
-            $active = $org_attributes['active'] ?? false;
-            if (!$active) {
-                continue;
-            }
-            if (!empty($org_attributes['owner_uuid'])) {
-                $owner_uuid = $org_attributes['owner_uuid'];
-                break;
-            }
-            $relationships = $org_membership['relationships'] ?? [];
-            if (isset($relationships['owner']['data']['id'])) {
-                $owner_uuid = $relationships['owner']['data']['id'];
-                break;
-            }
-        }
+        $owner_uuid = $this->resolve_active_org_owner_uuid($org_memberships);
 
         if (empty($owner_uuid)) {
             \Wicket()->log()->error('ORGSS roster added org owner not found.', ['source' => 'wicket-orgss', 'org_uuid' => $org_uuid]);
@@ -1053,5 +1017,37 @@ class Rest
         wp_send_json_success([
             'message' => __('Thanks, the organization owner has been notified.', 'wicket'),
         ]);
+    }
+
+    /**
+     * Resolve the owner UUID from the first active org membership entry that counts.
+     *
+     * @param array $org_memberships Result of wicket_get_org_memberships().
+     * @return string
+     */
+    private function resolve_active_org_owner_uuid(array $org_memberships): string
+    {
+        foreach ($org_memberships as $membership) {
+            $counts = function_exists('wicket_org_membership_entry_counts_as_active')
+                ? wicket_org_membership_entry_counts_as_active($membership)
+                : !empty($membership['membership']['attributes']['active']);
+            if (!$counts) {
+                continue;
+            }
+
+            $org_membership = $membership['membership'] ?? [];
+            $org_attributes = $org_membership['attributes'] ?? [];
+
+            if (!empty($org_attributes['owner_uuid'])) {
+                return (string) $org_attributes['owner_uuid'];
+            }
+
+            $relationships = $org_membership['relationships'] ?? [];
+            if (isset($relationships['owner']['data']['id'])) {
+                return (string) $relationships['owner']['data']['id'];
+            }
+        }
+
+        return '';
     }
 }
