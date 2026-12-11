@@ -167,6 +167,29 @@ function wicket_person_has_membership(string $person_uuid, string $membership_uu
 }
 
 /**
+ * Determine whether an organization membership entry counts as active for seat and onboarding checks.
+ *
+ * @param array $entry Entry from wicket_get_org_memberships().
+ * @return bool
+ */
+function wicket_org_membership_entry_counts_as_active(array $entry): bool
+{
+    $org_membership = $entry['membership'] ?? [];
+    $org_attributes = $org_membership['attributes'] ?? [];
+    $included = $entry['included'] ?? [];
+    $included_attributes = $included['attributes'] ?? [];
+
+    $active = $org_attributes['active'] ?? ($included_attributes['active'] ?? false);
+    $is_active = !empty($active);
+
+    if (!function_exists('apply_filters')) {
+        return $is_active;
+    }
+
+    return (bool) apply_filters('wicket_org_membership_entry_counts_as_active', $is_active, $entry);
+}
+
+/**
  * Build a normalized summary of the active membership seat allocation for an org.
  *
  * @param array $org_memberships Result of wicket_get_org_memberships().
@@ -191,15 +214,14 @@ function wicket_get_active_membership_seat_summary(array $org_memberships)
     $fallback_active_summary = null;
 
     foreach ($org_memberships as $membership) {
+        if (!wicket_org_membership_entry_counts_as_active($membership)) {
+            continue;
+        }
+
         $org_membership = $membership['membership'] ?? [];
         $org_attributes = $org_membership['attributes'] ?? [];
         $included = $membership['included'] ?? [];
         $included_attributes = $included['attributes'] ?? [];
-
-        $active = $org_attributes['active'] ?? ($included_attributes['active'] ?? false);
-        if (empty($active)) {
-            continue;
-        }
 
         $summary['has_active_membership'] = true;
 
