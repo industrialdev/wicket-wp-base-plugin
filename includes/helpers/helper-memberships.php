@@ -169,17 +169,20 @@ function wicket_person_has_membership(string $person_uuid, string $membership_uu
 /**
  * Determine whether an organization membership entry counts as active for seat and onboarding checks.
  *
- * @param array $entry Entry from wicket_get_org_memberships().
+ * @param array $entry                Entry from wicket_get_org_memberships().
+ * @param bool  $fallback_to_included Whether to fall back to included.attributes.active when membership.attributes.active is unset.
  * @return bool
  */
-function wicket_org_membership_entry_counts_as_active(array $entry): bool
+function wicket_org_membership_entry_counts_as_active(array $entry, bool $fallback_to_included = false): bool
 {
     $org_membership = $entry['membership'] ?? [];
     $org_attributes = $org_membership['attributes'] ?? [];
     $included = $entry['included'] ?? [];
     $included_attributes = $included['attributes'] ?? [];
 
-    $active = $org_attributes['active'] ?? ($included_attributes['active'] ?? false);
+    $active = $fallback_to_included
+        ? ($org_attributes['active'] ?? ($included_attributes['active'] ?? false))
+        : ($org_attributes['active'] ?? false);
     $is_active = !empty($active);
 
     if (!function_exists('apply_filters')) {
@@ -214,7 +217,7 @@ function wicket_get_active_membership_seat_summary(array $org_memberships)
     $fallback_active_summary = null;
 
     foreach ($org_memberships as $membership) {
-        if (!wicket_org_membership_entry_counts_as_active($membership)) {
+        if (!wicket_org_membership_entry_counts_as_active($membership, true)) {
             continue;
         }
 

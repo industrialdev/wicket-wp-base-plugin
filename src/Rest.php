@@ -460,10 +460,7 @@ class Rest
             $has_active_membership = false;
             if (!empty($org_memberships)) {
                 foreach ($org_memberships as $membership) {
-                    $counts = function_exists('wicket_org_membership_entry_counts_as_active')
-                        ? wicket_org_membership_entry_counts_as_active($membership)
-                        : !empty($membership['membership']['attributes']['active']);
-                    if ($counts) {
+                    if (wicket_org_membership_entry_counts_as_active($membership)) {
                         $has_active_membership = true;
                         break;
                     }
@@ -1028,10 +1025,7 @@ class Rest
     private function resolve_active_org_owner_uuid(array $org_memberships): string
     {
         foreach ($org_memberships as $membership) {
-            $counts = function_exists('wicket_org_membership_entry_counts_as_active')
-                ? wicket_org_membership_entry_counts_as_active($membership)
-                : !empty($membership['membership']['attributes']['active']);
-            if (!$counts) {
+            if (!wicket_org_membership_entry_counts_as_active($membership)) {
                 continue;
             }
 
