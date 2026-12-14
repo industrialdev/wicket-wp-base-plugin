@@ -133,7 +133,7 @@ msgstr "Production"
 
 msgctxt "label"
 msgid "Wicket Production"
-msgstr "Wicket Production"
+msgstr "Production Wicket"
 
 msgid "Configure Wicket API setting, etc. for production"
 msgstr "Configurer les paramètres de l'API Wicket, etc. pour la production"
@@ -143,7 +143,7 @@ msgid "API Endpoint"
 msgstr "Point de terminaison de l'API"
 
 msgid "The address of the API endpoint. Ex: https://[client]-api.wicketcloud.com"
-msgstr "Adresse du point de terminaison de l'API. Ex. : https://[client]-api.wicketcloud.com"
+msgstr "Adresse du point de terminaison de l'API. P. ex. https://[client]-api.wicketcloud.com"
 
 msgctxt "label"
 msgid "JWT Secret Key"
@@ -171,11 +171,11 @@ msgid "Wicket Admin"
 msgstr "Administration Wicket"
 
 msgid "The address of the admin interface. Ex: https://[client]-admin.wicketcloud.com"
-msgstr "Adresse de l'interface d'administration. Ex. : https://[client]-admin.wicketcloud.com"
+msgstr "Adresse de l'interface d'administration. P. ex. https://[client]-admin.wicketcloud.com"
 
 msgctxt "label"
 msgid "Wicket Staging"
-msgstr "Wicket Préproduction"
+msgstr "Préproduction Wicket"
 
 msgid "Configure Wicket API setting, etc. for staging"
 msgstr "Configurer les paramètres de l'API Wicket, etc. pour la préproduction"
@@ -391,7 +391,7 @@ msgid "Mailtrap"
 msgstr "Mailtrap"
 
 msgid "Used to send all WordPress mail to mailtrap. Typically used on staging/local for testing and will only take effect when the Wicket environment is toggled to \"Staging\". <br> NOTE! Remember to disable any SMTP plugin(s) while using the stage environment. Otherwise these settings won't take effect."
-msgstr "Sert à envoyer tous les courriels de WordPress à Mailtrap. Habituellement utilisé en préproduction ou en local pour les tests ; prend effet seulement lorsque l'environnement Wicket est réglé à « Préproduction ». <br> REMARQUE : N'oubliez pas de désactiver toute extension SMTP lorsque vous utilisez l'environnement de préproduction. Sinon, ces paramètres ne prendront pas effet."
+msgstr "Sert à envoyer tous les courriels de WordPress à Mailtrap. Habituellement utilisé en préproduction ou en local pour les tests ; prend effet seulement lorsque l'environnement Wicket est réglé sur « Préproduction ». <br> REMARQUE : n'oubliez pas de désactiver toute extension SMTP lorsque vous utilisez l'environnement de préproduction. Sinon, ces paramètres ne prendront pas effet."
 
 msgctxt "label"
 msgid "Host"
@@ -642,11 +642,11 @@ msgstr "Période"
 
 msgctxt "label"
 msgid "From:"
-msgstr "Du :"
+msgstr "Du"
 
 msgctxt "label"
 msgid "To:"
-msgstr "Au :"
+msgstr "Au"
 
 msgctxt "button label"
 msgid "Apply Filters"
@@ -977,7 +977,7 @@ msgid "Wicket API client is not available."
 msgstr "Le client de l'API Wicket n'est pas disponible."
 
 msgid "MDP returned no service identity id."
-msgstr "Le MDP n'a retourné aucun ID d'identité de service."
+msgstr "Le MDP n'a renvoyé aucun ID d'identité de service."
 
 msgctxt "message"
 msgid "identity_uuid is required."
@@ -990,7 +990,7 @@ msgid "No mutable attributes to update (external_id is immutable)."
 msgstr "Aucun attribut modifiable à mettre à jour (external_id ne peut pas être modifié)."
 
 msgid "MDP returned no service identity."
-msgstr "Le MDP n'a retourné aucune identité de service."
+msgstr "Le MDP n'a renvoyé aucune identité de service."
 
 #. translators: %s: name of the person who ran the CSV import.
 #, php-format
@@ -1157,7 +1157,7 @@ msgstr "%1$s a été ajouté à la liste des membres de votre organisation. Aucu
 
 msgctxt "widget name"
 msgid "Wicket Create Account"
-msgstr "Wicket Créer un compte"
+msgstr "Créer un compte (Wicket)"
 
 msgctxt "label"
 msgid "Wicket Block Error:"
@@ -1229,7 +1229,7 @@ msgid "Submit"
 msgstr "Soumettre"
 
 msgid "Wicket Create Account (No Password)"
-msgstr "Wicket Créer un compte (sans mot de passe)"
+msgstr "Créer un compte (Wicket, sans mot de passe)"
 
 #. translators: 1: form field name, 2: validation message for that field.
 #, php-format
@@ -1245,7 +1245,7 @@ msgstr "Erreur : %d"
 
 msgctxt "widget name"
 msgid "Wicket Manage Preferences"
-msgstr "Wicket Gérer les préférences"
+msgstr "Gérer les préférences (Wicket)"
 
 msgctxt "message"
 msgid "Successfully Updated"
@@ -1280,7 +1280,7 @@ msgstr "Mettre à jour les préférences"
 
 msgctxt "widget name"
 msgid "Wicket Update Password"
-msgstr "Wicket Mettre à jour le mot de passe"
+msgstr "Mettre à jour le mot de passe (Wicket)"
 
 msgctxt "message"
 msgid "Request failed"
@@ -1304,7 +1304,7 @@ msgstr "Confirmer le nouveau mot de passe"
 
 msgctxt "button label"
 msgid "Change password"
-msgstr "Changer le mot de passe"
+msgstr "Modifier le mot de passe"
 
 msgctxt "label"
 msgid "Wicket Email Blocking"
@@ -1314,7 +1314,7 @@ msgid "Block all emails for this order"
 msgstr "Bloquer tous les courriels de cette commande"
 
 msgid "Suppresses WooCommerce order emails and AutomateWoo workflows tied to this order. Resends from Order actions still send."
-msgstr "Supprime les courriels de commande WooCommerce et les flux de travail AutomateWoo liés à cette commande. Les renvois effectués à partir des actions de commande sont quand même envoyés."
+msgstr "Bloque l'envoi des courriels de commande WooCommerce et des flux de travail AutomateWoo liés à cette commande. Les renvois effectués à partir des actions de commande sont quand même envoyés."
 
 msgid "Refund emails are allowed."
 msgstr "Les courriels de remboursement sont permis."
