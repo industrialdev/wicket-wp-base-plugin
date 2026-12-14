@@ -3,7 +3,7 @@
 # This file is distributed under the same license as the Wicket Base package.
 msgid ""
 msgstr ""
-"Project-Id-Version: Wicket Base 2.15.4\n"
+"Project-Id-Version: Wicket Base 2.16.2\n"
 "Report-Msgid-Bugs-To: https://wicket.io\n"
 "POT-Creation-Date: 2026-09-29T20:48:31+00:00\n"
 "PO-Revision-Date: 2026-09-29 20:48+0000\n"
