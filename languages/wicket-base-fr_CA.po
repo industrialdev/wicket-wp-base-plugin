@@ -288,9 +288,6 @@ msgstr "Masquer les catégories d'adhésion"
 msgid "Hide membership categories and remove from search results. Membership Categories are selected on the %s page; until they are saved there, the legacy Membership Categories on the Memberships tab apply."
 msgstr "Masque les catégories d'adhésion et les retire des résultats de recherche. Les catégories d'adhésion se sélectionnent sur la page %s. Tant qu'elles n'y sont pas enregistrées, les anciennes catégories d'adhésion de l'onglet Adhésions s'appliquent."
 
-msgid "Hide membership categories and remove from search results. Membership categories are selected in the Membership setting tab."
-msgstr "Masquer les catégories d'adhésion et les retirer des résultats de recherche. Les catégories d'adhésion sont sélectionnées dans l'onglet Adhésions des paramètres."
-
 msgid "Hide membership product single pages"
 msgstr "Masquer les pages individuelles des produits d'adhésion"
 
@@ -298,9 +295,6 @@ msgstr "Masquer les pages individuelles des produits d'adhésion"
 #, php-format
 msgid "Products in the Membership Categories selected on the %s page will have their single page redirect to the shop page; until they are saved there, the legacy Membership Categories on the Memberships tab apply. These products can still be added to cart by other methods such as the onboarding form."
 msgstr "La page individuelle des produits des catégories d'adhésion sélectionnées sur la page %s redirigera vers la boutique. Tant que ces catégories n'y sont pas enregistrées, les anciennes catégories d'adhésion de l'onglet Adhésions s'appliquent. Ces produits peuvent quand même être ajoutés au panier par d'autres moyens, comme le formulaire d'intégration."
-
-msgid "Products in the categories that are identified as Membership Categories in the Wicket Settings -> Memberships Tab will have their single page redirect to the homepage. These products can still be added to cart by other methods such as the onboarding form."
-msgstr "Les produits des catégories définies comme catégories d'adhésion dans Paramètres Wicket -> onglet Adhésions verront leur page individuelle redirigée vers la page d'accueil. Ces produits peuvent quand même être ajoutés au panier par d'autres moyens, comme le formulaire d'accueil."
 
 msgid "Remove product added to cart message"
 msgstr "Retirer le message d'ajout au panier"
@@ -407,9 +401,6 @@ msgstr "Port"
 msgctxt "help text"
 msgid "This is usually 2525"
 msgstr "Il s'agit généralement de 2525"
-
-msgid "This is usually 2525"
-msgstr "Il s'agit habituellement du port 2525"
 
 msgctxt "label"
 msgid "Username"
@@ -983,9 +974,6 @@ msgctxt "message"
 msgid "identity_uuid is required."
 msgstr "identity_uuid est obligatoire."
 
-msgid "identity_uuid is required."
-msgstr "identity_uuid est obligatoire."
-
 msgid "No mutable attributes to update (external_id is immutable)."
 msgstr "Aucun attribut modifiable à mettre à jour (external_id ne peut pas être modifié)."
 
@@ -1221,9 +1209,6 @@ msgctxt "help text"
 msgid "Minimum of 8 characters"
 msgstr "Minimum de 8 caractères"
 
-msgid "Minimum of 8 characters"
-msgstr "Au moins 8 caractères"
-
 msgctxt "button label"
 msgid "Submit"
 msgstr "Soumettre"
@@ -1361,14 +1346,6 @@ msgstr "boîte de dialogue"
 msgctxt "block keyword"
 msgid "popup"
 msgstr "fenêtre contextuelle"
-
-msgctxt "block title"
-msgid "Wicket Display Settings"
-msgstr "Paramètres d'affichage Wicket"
-
-msgctxt "block description"
-msgid "A Wicket block for displaying all settings, for debugging and development purposes."
-msgstr "Un bloc Wicket qui affiche tous les paramètres, à des fins de débogage et de développement."
 
 msgctxt "Color name"
 msgid "Primary"
