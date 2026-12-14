@@ -889,7 +889,7 @@ msgid "View All"
 msgstr "Tout voir"
 
 msgid "No related posts found."
-msgstr "Aucune publication connexe trouvée."
+msgstr "Aucun article connexe trouvé."
 
 #. translators: %s: post type plural name, e.g. News.
 #, php-format
