@@ -204,7 +204,7 @@ class Client
 		return false;
 	}
 
-	private function makeRequest(string $http_verb = 'GET', $method, $args)
+	private function makeRequest(string $http_verb, $method, $args)
 	{
 		$http_verb = strtoupper($http_verb);
 		$this->last_error = false;
