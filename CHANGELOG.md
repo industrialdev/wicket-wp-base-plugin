@@ -5,6 +5,13 @@ This project adheres to [Semantic Versioning](https://semver.org/).
 
 <!-- new releases inserted below this line -->
 
+## [2.16.3] - 2026-12-15
+
+### Fixed
+- **memberships:** preserve active check default and call helper directly
+- **memberships:** filter active org membership checks via hook
+
+
 ## [2.16.2] - 2026-12-10
 
 ### Fixed
