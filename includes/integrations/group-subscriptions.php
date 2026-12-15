@@ -362,11 +362,84 @@ function wicket_group_membership_subscription_status_active($sub)
                 add_post_meta($subscription_id, '_group_assigned_uuid', $group_id);
                 $group_assigned_next_payment = add_post_meta($subscription_id, '_group_assigned_next_payment', $sub_next_payment_date);
                 $sub->add_order_note("Group subscription added or exists for $group_name.");
+                wicket_group_subscription_extend_matched_row($sub, $wicket_api_response, $group_name, $sub_next_payment_date);
             }
         }
     }
 
     unset($processing_subscriptions[$subscription_id]);
+}
+
+/**
+ * Extend a matched group membership row to the end of the new subscription.
+ *
+ * On an early renewal, activation matches the active row and creates nothing. The end date only moves later.
+ * Runs only when the "Extend group end date on subscription activation" setting is on.
+ *
+ * @param WC_Subscription      $sub            The subscription that became active.
+ * @param array<string, mixed> $membership_row Response of wicket_wicket_add_group_member().
+ * @param string               $group_name     Group name, for the order note.
+ * @param int                  $end_time       Unix timestamp the group membership must reach.
+ *
+ * @return bool True when the end date was changed, false when nothing was sent.
+ */
+function wicket_group_subscription_extend_matched_row($sub, $membership_row, $group_name, $end_time)
+{
+    // Off by default, so sites keep the earlier behavior of leaving a matched row unchanged.
+    if (empty(wicket_get_option('wicket_admin_settings_group_assignment_extend_on_activation'))) {
+        return false;
+    }
+
+    // A created row comes back inside `data`. A matched row comes back as the row itself.
+    if (!is_array($membership_row) || isset($membership_row['data'])) {
+        return false;
+    }
+
+    $membership_uuid = $membership_row['attributes']['uuid'] ?? $membership_row['id'] ?? '';
+    $current_end = $membership_row['attributes']['end_date'] ?? '';
+    $end_time = (int) $end_time;
+
+    // A row without an end date does not expire. The subscription has no usable date to extend to.
+    if (empty($membership_uuid) || empty($current_end) || $end_time <= 0) {
+        return false;
+    }
+
+    // Compare calendar days: MDP stores the end date as a day, the subscription date has a time.
+    $current_end_day = substr((string) $current_end, 0, 10);
+    $new_end_day = wp_date('Y-m-d', $end_time);
+
+    if ($new_end_day <= $current_end_day) {
+        wicket_wc_log_group_sync([
+            'EXTEND_SKIPPED_NOT_LATER',
+            'subscription_id' => $sub->get_id(),
+            'group_membership_uuid' => $membership_uuid,
+            'current_end_date' => $current_end_day,
+            'subscription_end_date' => $new_end_day,
+        ], \WicketWP\Log::LOG_LEVEL_AUDIT);
+
+        return false;
+    }
+
+    $response = wicket_wicket_update_group_membership($membership_uuid, [
+        'end_date' => (new DateTime('@' . $end_time))->setTimezone(wp_timezone())->format('Y-m-d\TH:i:sP'),
+    ]);
+
+    if (is_wp_error($response)) {
+        $sub->add_order_note("Failed to extend the group subscription end date for $group_name. ({$response->get_error_message()})");
+
+        return false;
+    }
+
+    wicket_wc_log_group_sync([
+        'EXTEND_MATCHED_ROW',
+        'subscription_id' => $sub->get_id(),
+        'group_membership_uuid' => $membership_uuid,
+        'old_end_date' => $current_end_day,
+        'new_end_date' => $new_end_day,
+    ], \WicketWP\Log::LOG_LEVEL_AUDIT);
+    $sub->add_order_note("Group subscription end date extended from $current_end_day to $new_end_day on activation for Group: $group_name.");
+
+    return true;
 }
 /**
  * Extract just the specific role membership id from a group memberships response.
