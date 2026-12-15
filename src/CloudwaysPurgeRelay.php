@@ -55,6 +55,7 @@ final class CloudwaysPurgeRelay
 
     private const DEFAULT_LISTENER = 'http://127.0.0.1:8080';
     private const BREEZE_VARNISH_OPTION = 'breeze_varnish_cache';
+    private const BURST_WINDOW_SECONDS = 2.0;
 
     /**
      * Transports one PURGE. Returns [code, errno]; null transport = real curl.
@@ -71,6 +72,13 @@ final class CloudwaysPurgeRelay
     private $cloudways_host;
 
     /**
+     * Monotonic clock in seconds, injectable for burst-window tests.
+     *
+     * @var callable|null
+     */
+    private $clock;
+
+    /**
      * @var array<string, array<string, mixed>|WP_Error> Ban key -> stored result of the first relay attempt.
      */
     private array $relayed = [];
@@ -78,14 +86,28 @@ final class CloudwaysPurgeRelay
     /** When the listener is unreachable, the rest of the wave is skipped. */
     private bool $listener_down = false;
 
+    private ?float $burst_started_at = null;
+
     /**
-     * @param callable|null $transport     Transport port: string $url, string $method, string[] $headers → array{code: int, errno: int}
+     * @param callable|null $transport      Transport port: string $url, string $method, string[] $headers → array{code: int, errno: int}
      * @param bool|null     $cloudways_host Overrides host detection when set.
+     * @param callable|null $clock          Monotonic clock in seconds; null = hrtime(true) / 1e9.
      */
-    public function __construct(?callable $transport = null, ?bool $cloudways_host = null)
+    public function __construct(?callable $transport = null, ?bool $cloudways_host = null, ?callable $clock = null)
     {
         $this->transport = $transport;
         $this->cloudways_host = $cloudways_host;
+        $this->clock = $clock;
+    }
+
+    /**
+     * Clears per-burst dedupe and listener-down state.
+     */
+    public function reset(): void
+    {
+        $this->relayed = [];
+        $this->listener_down = false;
+        $this->burst_started_at = null;
     }
 
     /**
@@ -136,7 +158,7 @@ final class CloudwaysPurgeRelay
         }
 
         $breeze = get_option(self::BREEZE_VARNISH_OPTION);
-        if (!is_array($breeze) || ($breeze['auto-purge-varnish'] ?? '0') !== '1') {
+        if (!is_array($breeze) || !in_array($breeze['auto-purge-varnish'] ?? null, ['1', 1, true], true)) {
             return $pre;
         }
 
@@ -157,6 +179,12 @@ final class CloudwaysPurgeRelay
         $scheme = parse_url(home_url(), PHP_URL_SCHEME) ?: 'https';
         $listener = (string) apply_filters(self::FILTER_LISTENER, self::DEFAULT_LISTENER);
         $ban_key = $host . $key;
+
+        $now = $this->now();
+        if ($this->burst_started_at === null || ($now - $this->burst_started_at) >= self::BURST_WINDOW_SECONDS) {
+            $this->reset();
+            $this->burst_started_at = $now;
+        }
 
         if (array_key_exists($ban_key, $this->relayed)) {
             return $this->relayed[$ban_key];
@@ -182,8 +210,10 @@ final class CloudwaysPurgeRelay
         }
 
         $code = (int) ($result['code'] ?? 0);
-        if ($code !== 200) {
-            \Wicket()->log()->audit('Cloudways purge relay: unexpected PURGE status.', ['code' => $code, 'url' => $ban_key]);
+        if ($code === 404) {
+            \Wicket()->log()->debug('Cloudways purge relay: object not cached on PURGE.', ['code' => $code, 'url' => $ban_key]);
+        } elseif ($code !== 200) {
+            \Wicket()->log()->warning('Cloudways purge relay: unexpected PURGE status.', ['code' => $code, 'url' => $ban_key]);
         }
 
         $response = $this->response($code);
@@ -219,6 +249,11 @@ final class CloudwaysPurgeRelay
         return (string) preg_replace('/[\x00-\x1F\x7F]/', '', $host);
     }
 
+    private function now(): float
+    {
+        return $this->clock !== null ? (float) ($this->clock)() : hrtime(true) / 1_000_000_000;
+    }
+
     /**
      * Real curl transport. wp_remote_request cannot send a ban-matching
      * request: WP_Http overrides the Host header from the URL and appends
@@ -235,20 +270,25 @@ final class CloudwaysPurgeRelay
             }
 
             $ch = curl_init($url);
+            if ($ch === false) {
+                return ['code' => 0, 'errno' => -1];
+            }
+
             curl_setopt_array($ch, [
                 CURLOPT_CUSTOMREQUEST     => $method,
                 CURLOPT_HTTPHEADER        => $headers,
                 CURLOPT_RETURNTRANSFER    => true,
+                CURLOPT_NOSIGNAL          => true,
+                CURLOPT_PROXY             => '',
                 CURLOPT_CONNECTTIMEOUT_MS => 200,
                 CURLOPT_TIMEOUT_MS        => 500,
             ]);
             curl_exec($ch);
-            $result = [
+
+            return [
                 'code'  => (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE),
                 'errno' => curl_errno($ch),
             ];
-
-            return $result;
         };
     }
 
