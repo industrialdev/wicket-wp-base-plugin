@@ -490,14 +490,9 @@ function wicket_search_organizations($search_term, $search_by = 'org_name', $org
 
                     if (!empty($org_memberships)) {
                         foreach ($org_memberships as $membership) {
-                            if (isset($membership['membership'])) {
-                                if (isset($membership['membership']['attributes'])) {
-                                    if (isset($membership['membership']['attributes']['active'])) {
-                                        if ($membership['membership']['attributes']['active']) {
-                                            $has_active_membership = true;
-                                        }
-                                    }
-                                }
+                            if (wicket_org_membership_entry_counts_as_active($membership)) {
+                                $has_active_membership = true;
+                                break;
                             }
                         }
                     }
