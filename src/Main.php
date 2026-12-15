@@ -78,6 +78,13 @@ class Main
     public $schema_inspector;
 
     /**
+     * Instance of the Cloudways varnish purge relay.
+     *
+     * @var CloudwaysPurgeRelay|null
+     */
+    public $purge_relay;
+
+    /**
      * Instance of the Log class.
      *
      * @var Log
@@ -175,5 +182,9 @@ class Main
         // Initialize MDP schema inspector (hidden dev tool)
         $this->schema_inspector = new SchemaInspector($this);
         $this->schema_inspector->init();
+
+        // Relay Breeze varnish purges to the real listener on Cloudways (WWID-3151)
+        $this->purge_relay = new CloudwaysPurgeRelay();
+        $this->purge_relay->init();
     }
 }
