@@ -5,6 +5,15 @@ This project adheres to [Semantic Versioning](https://semver.org/).
 
 <!-- new releases inserted below this line -->
 
+## [2.17.0] - 2026-12-15
+
+### Added
+- relay Cloudways Breeze varnish purges to real Varnish listener (WWID-3151)
+
+### Fixed
+- **purge-relay:** address PR #93 review feedback (WWID-3151)
+
+
 ## [2.16.3] - 2026-12-15
 
 ### Fixed
