@@ -5,6 +5,13 @@ This project adheres to [Semantic Versioning](https://semver.org/).
 
 <!-- new releases inserted below this line -->
 
+## [2.17.1] - 2026-12-17
+
+### Fixed
+- **connections:** harden connection pagination per review (WWID-3416)
+- **connections:** paginate active person-org lookup (WWID-3416)
+
+
 ## [2.17.0] - 2026-12-15
 
 ### Added
