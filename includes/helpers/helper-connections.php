@@ -710,8 +710,9 @@ function wicket_ensure_person_org_connection(
 /**
  * Return all active person→organization connections for a given person and org.
  *
- * Queries `/people/{person_uuid}/connections` and filters to connections whose `to`
- * resource is the specified org UUID and whose `active` attribute is truthy.
+ * Queries `/people/{person_uuid}/connections` with a server-side active filter and
+ * tie-breaking sort, walks every page (deduplicated by id), then keeps connections
+ * whose `to` resource is the specified org UUID whose `active` attribute is truthy.
  *
  * @param string $person_uuid Person UUID.
  * @param string $org_uuid    Organization UUID.
@@ -730,24 +731,45 @@ function wicket_get_active_person_org_connections(string $person_uuid, string $o
         return new WP_Error('api_unavailable', $e->getMessage());
     }
 
+    // Paginate: MDP truncates unbounded lists at its default page size, and a
+    // truncated read makes guards create duplicates and removal leave active
+    // connections un-ended.
     try {
-        $response = $client->get('people/' . $person_uuid . '/connections?filter%5Bconnection_type_eq%5D=all&sort=-created_at');
+        $page_size = 100;
+        $max_pages = 50;
+        $page_number = 1;
+        $active = [];
+
+        do {
+            $response = $client->get('people/' . rawurlencode($person_uuid) . '/connections?filter%5Bconnection_type_eq%5D=all&filter%5Bactive_true%5D=true&sort=-created_at,id&page%5Bsize%5D=' . $page_size . '&page%5Bnumber%5D=' . $page_number);
+
+            foreach ($response['data'] ?? [] as $conn) {
+                $to_id = $conn['relationships']['to']['data']['id'] ?? '';
+                $to_type = $conn['relationships']['to']['data']['type'] ?? '';
+                $is_active = (bool) ($conn['attributes']['active'] ?? false);
+
+                if ($to_id === $org_uuid && $to_type === 'organizations' && $is_active) {
+                    $active[$conn['id']] = $conn;
+                }
+            }
+
+            // Prefer the server's page count; a size clamp would break the
+            // "full page means more pages" heuristic.
+            $total_pages = $response['meta']['page']['total_pages'] ?? null;
+            $has_more = is_int($total_pages)
+                ? $page_number < $total_pages
+                : count($response['data'] ?? []) === $page_size;
+            $page_number++;
+        } while ($has_more && $page_number <= $max_pages);
     } catch (Exception $e) {
         return new WP_Error('api_error', $e->getMessage());
     }
 
-    $active = [];
-    foreach ($response['data'] ?? [] as $conn) {
-        $to_id = $conn['relationships']['to']['data']['id'] ?? '';
-        $to_type = $conn['relationships']['to']['data']['type'] ?? '';
-        $is_active = (bool) ($conn['attributes']['active'] ?? false);
-
-        if ($to_id === $org_uuid && $to_type === 'organizations' && $is_active) {
-            $active[] = $conn;
-        }
+    if (!empty($has_more)) {
+        return new WP_Error('too_many_pages', 'Connection pagination exceeded the page cap; refusing to return a truncated result.');
     }
 
-    return $active;
+    return array_values($active);
 }
 
 /**
