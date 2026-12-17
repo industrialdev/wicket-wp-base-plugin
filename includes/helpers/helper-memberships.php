@@ -753,18 +753,26 @@ function wicket_get_person_membership_exists($person_uuid, $membership_uuid, $st
 
     $client = wicket_api_client();
     try {
-        // rawurlencode the ISO 8601 dates: an unencoded "+00:00" offset reaches
-        // the MDP query parser as a space, so the date filter silently matches
-        // nothing and callers read that as "no existing membership".
+        // http_build_query percent-encodes the ISO 8601 dates: an unencoded
+        // "+00:00" offset reaches the MDP query parser as a space, so the date
+        // filter silently matches nothing and callers read that as "no existing
+        // membership". Empty filters are omitted so they cannot constrain the
+        // lookup to an empty value.
+        $filters = array_filter([
+            'starts_at_eq' => $starts_at,
+            'ends_at_eq'   => $ends_at,
+        ], static function ($value) {
+            return $value !== '' && $value !== null;
+        });
         $query = http_build_query([
             'include' => 'membership',
-            'filter'  => [
-                'starts_at_eq' => $starts_at,
-                'ends_at_eq'   => $ends_at,
-            ],
+            'filter'  => $filters,
             'page'    => ['size' => 2000],
         ]);
         $response = $client->get("people/$person_uuid/membership_entries?$query");
+        if (!isset($response['data']) || !is_array($response['data'])) {
+            return new WP_Error('wicket_api_error', 'Unexpected membership entries response.');
+        }
         foreach ($response['data'] as $record) {
             if ($record['relationships']['membership']['data']['id'] == $membership_uuid) {
                 return $record['id'];
