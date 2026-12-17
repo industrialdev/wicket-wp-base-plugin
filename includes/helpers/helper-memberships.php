@@ -753,14 +753,26 @@ function wicket_get_person_membership_exists($person_uuid, $membership_uuid, $st
 
     $client = wicket_api_client();
     try {
-        $response = $client->get("people/$person_uuid/membership_entries?include=membership&filter[starts_at_eq]=$starts_at&filter[ends_at_eq]=$ends_at&page[size]=2000");
+        // rawurlencode the ISO 8601 dates: an unencoded "+00:00" offset reaches
+        // the MDP query parser as a space, so the date filter silently matches
+        // nothing and callers read that as "no existing membership".
+        $query = http_build_query([
+            'include' => 'membership',
+            'filter'  => [
+                'starts_at_eq' => $starts_at,
+                'ends_at_eq'   => $ends_at,
+            ],
+            'page'    => ['size' => 2000],
+        ]);
+        $response = $client->get("people/$person_uuid/membership_entries?$query");
         foreach ($response['data'] as $record) {
             if ($record['relationships']['membership']['data']['id'] == $membership_uuid) {
                 return $record['id'];
             }
         }
+        return null;
     } catch (Exception $e) {
-        $response = new WP_Error('wicket_api_error', $e->getMessage());
+        return new WP_Error('wicket_api_error', $e->getMessage());
     }
 }
 
@@ -979,6 +991,11 @@ function wicket_update_organization_membership_dates($membership_uuid, $starts_a
  */
 function wicket_delete_person_membership($membership_uuid)
 {
+    $override = apply_filters('wicket_pre_delete_person_membership', null, $membership_uuid);
+    if ($override !== null) {
+        return $override;
+    }
+
     $client = wicket_api_client();
     try {
         $response = $client->delete("person_memberships/$membership_uuid");
@@ -999,6 +1016,11 @@ function wicket_delete_person_membership($membership_uuid)
  */
 function wicket_delete_organization_membership($membership_uuid)
 {
+    $override = apply_filters('wicket_pre_delete_organization_membership', null, $membership_uuid);
+    if ($override !== null) {
+        return $override;
+    }
+
     $client = wicket_api_client();
     try {
         $response = $client->delete("organization_memberships/$membership_uuid?force_destroy=true");
