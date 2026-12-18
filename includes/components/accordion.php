@@ -73,6 +73,15 @@ foreach ($items as $item) :
     if (isset($item['show_toggle_icon'])) {
         $show_toggle_icon = $item['show_toggle_icon'];
     }
+
+    // ACF can return an empty string for an unset Link field.
+    $title_link = $item['title_link'] ?? null;
+    $title_url = '';
+    $title_target = '';
+    if (!empty($item['title_is_a_link']) && is_array($title_link)) {
+        $title_url = is_string($title_link['url'] ?? null) ? esc_url(trim($title_link['url'])) : '';
+        $title_target = is_string($title_link['target'] ?? null) ? $title_link['target'] : '';
+    }
     ?>
 	<div <?php if (defined('WICKET_WP_THEME_V2')) : ?>
 		class="accordion-item
@@ -118,10 +127,10 @@ foreach ($items as $item) :
 				class="<?php echo (defined('WICKET_WP_THEME_V2')) ? 'accordion-item__title' : 'font-bold text-body-lg' ?>"
 				x-bind:class="{'accordion-item__title--open': openAccordion ==
 				<?php echo $i; ?>}">
-				<?php if ($item['title_is_a_link']): ?>
+				<?php if ($title_url !== ''): ?>
 				<a x-on:click.stop
-					href="<?php echo $item['title_link']['url']; ?>"
-					target="<?php echo $item['title_link']['target']; ?>"><?php echo $item['title']; ?></a>
+					href="<?php echo $title_url; ?>"
+					target="<?php echo esc_attr($title_target); ?>"><?php echo $item['title']; ?></a>
 				<?php else : ?>
 				<?php echo $item['title']; ?>
 				<?php endif; ?>
