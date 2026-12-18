@@ -549,6 +549,11 @@ if (!class_exists('Wicket_Settings')) {
                 'label' => __('Assign people to groups on product purchase', 'wicket'),
                 'description' => __('When certain subscription products are purchased manage group assignments based on susbcription dates.', 'wicket'),
             ]);
+            $section->add_option('checkbox', [
+                'name' => 'wicket_admin_settings_group_assignment_extend_on_activation',
+                'label' => __('Extend group end date on subscription activation', 'wicket'),
+                'description' => __('<p class="description"><strong>Off (default):</strong> activation creates the group membership with its end date and leaves an existing active membership unchanged.<br><strong>On:</strong> when the person already has an active membership in the group, activation extends its end date to the subscription\'s next payment or end date. The date never moves earlier.</p>', 'wicket'),
+            ]);
             $section->add_option('select', [
                 'name' => 'wicket_admin_settings_group_assignment_product_category',
                 'label' => __('Group Assignment Product Category', 'wicket'),
