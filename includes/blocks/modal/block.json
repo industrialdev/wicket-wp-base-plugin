@@ -1,5 +1,6 @@
 {
 	"name": "wicket/modal",
+	"textdomain": "wicket-base",
 	"title": "Modal",
 	"description": "A button that opens a modal dialog with editable content, such as text or the Wicket Banner block.",
 	"style": "block-wicket-modal",

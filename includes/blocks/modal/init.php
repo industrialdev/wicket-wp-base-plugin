@@ -56,7 +56,7 @@ function register_fields(): void
 
     acf_add_local_field_group([
         'key'                   => 'group_wicket_modal',
-        'title'                 => __('Modal', 'wicket'),
+        'title'                 => _x('Modal', 'label', 'wicket-base'),
         'location'              => [
             [
                 [
@@ -75,66 +75,66 @@ function register_fields(): void
         'fields'                => [
             [
                 'key'           => 'field_wicket_modal_trigger_label',
-                'label'         => __('Button label', 'wicket'),
+                'label'         => _x('Button label', 'label', 'wicket-base'),
                 'name'          => 'trigger_label',
                 'type'          => 'text',
                 'required'      => 1,
-                'default_value' => __('Learn more', 'wicket'),
-                'instructions'  => __('Text shown on the button that opens the modal.', 'wicket'),
+                'default_value' => _x('Learn more', 'button label', 'wicket-base'),
+                'instructions'  => __('Text shown on the button that opens the modal.', 'wicket-base'),
             ],
             [
                 'key'           => 'field_wicket_modal_trigger_variant',
-                'label'         => __('Button style', 'wicket'),
+                'label'         => _x('Button style', 'label', 'wicket-base'),
                 'name'          => 'trigger_variant',
                 'type'          => 'select',
                 'required'      => 0,
                 'choices'       => [
-                    'primary'   => __('Primary', 'wicket'),
-                    'secondary' => __('Secondary', 'wicket'),
-                    'ghost'     => __('Ghost', 'wicket'),
+                    'primary'   => _x('Primary', 'label', 'wicket-base'),
+                    'secondary' => _x('Secondary', 'label', 'wicket-base'),
+                    'ghost'     => _x('Ghost', 'label', 'wicket-base'),
                 ],
                 'default_value' => 'secondary',
             ],
             [
                 'key'           => 'field_wicket_modal_dialog_title',
-                'label'         => __('Modal title', 'wicket'),
+                'label'         => _x('Modal title', 'label', 'wicket-base'),
                 'name'          => 'dialog_title',
                 'type'          => 'text',
                 'required'      => 1,
                 'default_value' => '',
-                'instructions'  => __('Heading shown at the top of the modal window.', 'wicket'),
+                'instructions'  => __('Heading shown at the top of the modal window.', 'wicket-base'),
             ],
             [
                 'key'           => 'field_wicket_modal_dialog_width',
-                'label'         => __('Modal width', 'wicket'),
+                'label'         => _x('Modal width', 'label', 'wicket-base'),
                 'name'          => 'dialog_width',
                 'type'          => 'select',
                 'required'      => 0,
                 'choices'       => [
-                    'md' => __('Medium', 'wicket'),
-                    'lg' => __('Large', 'wicket'),
+                    'md' => _x('Medium', 'label', 'wicket-base'),
+                    'lg' => _x('Large', 'label', 'wicket-base'),
                 ],
                 'default_value' => 'lg',
             ],
             [
                 'key'           => 'field_wicket_modal_close_label',
-                'label'         => __('Close button label', 'wicket'),
+                'label'         => _x('Close button label', 'label', 'wicket-base'),
                 'name'          => 'close_label',
                 'type'          => 'text',
                 'required'      => 0,
-                'default_value' => __('Close', 'wicket'),
-                'instructions'  => __('Hidden text read by screen readers for the × button.', 'wicket'),
+                'default_value' => _x('Close', 'button label', 'wicket-base'),
+                'instructions'  => __('Hidden text read by screen readers for the × button.', 'wicket-base'),
             ],
             [
                 'key'     => 'field_wicket_modal_editor_hint',
-                'label'   => __('Modal content', 'wicket'),
+                'label'   => _x('Modal content', 'label', 'wicket-base'),
                 'name'    => 'editor_hint',
                 'type'    => 'message',
                 'message' => sprintf(
                     '%1$s <a href="%2$s" target="_blank" rel="noopener noreferrer">%3$s</a>',
-                    __('Everything below the button is the content visitors see inside the modal window. Click that area to edit it. To reach nested blocks, use List View (Document Overview).', 'wicket'),
+                    __('Everything below the button is the content visitors see inside the modal window. Click that area to edit it. To reach nested blocks, use List View (Document Overview).', 'wicket-base'),
                     esc_url('https://wordpress.org/documentation/article/list-view/'),
-                    __('How List View works', 'wicket')
+                    __('How List View works', 'wicket-base')
                 ),
             ],
         ],
@@ -155,9 +155,9 @@ function render(array $block = [], bool $is_preview = false): void
     $width = in_array($fields['dialog_width'] ?? '', ['md', 'lg'], true) ? $fields['dialog_width'] : 'lg';
     $title = trim((string) ($fields['dialog_title'] ?? ''));
     $close_label = trim((string) ($fields['close_label'] ?? ''));
-    $title = $title !== '' ? $title : __('Modal', 'wicket');
-    $close_label = $close_label !== '' ? $close_label : __('Close', 'wicket');
-    $trigger_label = (string) ($fields['trigger_label'] ?? '') ?: __('Learn more', 'wicket');
+    $title = $title !== '' ? $title : _x('Modal', 'label', 'wicket-base');
+    $close_label = $close_label !== '' ? $close_label : _x('Close', 'button label', 'wicket-base');
+    $trigger_label = (string) ($fields['trigger_label'] ?? '') ?: _x('Learn more', 'button label', 'wicket-base');
     $trigger_variant = in_array($fields['trigger_variant'] ?? '', ['primary', 'secondary', 'ghost'], true) ? $fields['trigger_variant'] : 'secondary';
 
     // The literal <InnerBlocks /> tag must survive into the final page
@@ -177,7 +177,7 @@ function render(array $block = [], bool $is_preview = false): void
         $width_classes = ['md' => 'max_wt_md', 'lg' => 'max_wt_3xl'];
 
         echo '<div class="wicket-modal-block wicket-modal-block--editor">';
-        echo '<p class="wicket-modal-block__editor-note">' . esc_html__('Modal content: what visitors see inside the dialog after clicking the button.', 'wicket') . '</p>';
+        echo '<p class="wicket-modal-block__editor-note">' . esc_html__('Modal content: what visitors see inside the dialog after clicking the button.', 'wicket-base') . '</p>';
         echo '<button type="button" class="component-button button button--' . esc_attr($trigger_variant) . ' wicket-modal-block__trigger" tabindex="-1" aria-hidden="true">' . esc_html($trigger_label) . '</button>';
         echo '<div class="wicket-modal-block__editor-card ' . esc_attr($width_classes[$width]) . '">';
         echo '<span class="modal__close" aria-hidden="true">&times;</span>';
