@@ -5,6 +5,13 @@ This project adheres to [Semantic Versioning](https://semver.org/).
 
 <!-- new releases inserted below this line -->
 
+## [2.17.2] - 2026-12-24
+
+### Fixed
+- **memberships:** harden membership lookup inputs (WWID-3432)
+- **memberships:** return MDP errors from membership lookup (WWID-3432)
+
+
 ## [2.17.1] - 2026-12-17
 
 ### Fixed
